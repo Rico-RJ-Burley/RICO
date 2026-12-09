@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   references.html - References &amp; Resources
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
   The header, main menu and footer are the same on every page.
 -->
 <html lang="en">
@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <!-- The one and only stylesheet for the whole site -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -29,6 +32,12 @@
       <!-- Shows the HTTP request a browser would send for this page -->
       <p class="request-line"><span class="method">GET</span> /references.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -63,6 +72,10 @@
         <li>CERN. &ldquo;The first website.&rdquo; <a href="http://info.cern.ch/">info.cern.ch</a></li>
         <li>Stenberg, D. &ldquo;HTTP/3 explained.&rdquo; <a href="https://http3-explained.haxx.se/">http3-explained.haxx.se</a></li>
         <li>Microsoft. IIS documentation. <a href="https://learn.microsoft.com/en-us/iis/">learn.microsoft.com/en-us/iis</a></li>
+        <li>IETF. RFC 9000, &ldquo;QUIC: A UDP-Based Multiplexed and Secure Transport.&rdquo; <a href="https://www.rfc-editor.org/rfc/rfc9000">rfc-editor.org</a></li>
+        <li>MDN Web Docs. &ldquo;Responsive web design.&rdquo; <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design">developer.mozilla.org</a></li>
+        <li>web.dev. &ldquo;Responsive web design basics.&rdquo; <a href="https://web.dev/articles/responsive-web-design-basics">web.dev</a></li>
+        <li>W3C. &ldquo;Understanding Success Criterion 2.5.5: Target Size.&rdquo; <a href="https://www.w3.org/WAI/WCAG21/Understanding/target-size.html">w3.org</a></li>
       </ol>
     </section>
 
@@ -79,6 +92,19 @@
         <li><a href="https://developer.mozilla.org/en-US/docs/Learn/JavaScript">MDN: Learn JavaScript</a>, the language behind this site&rsquo;s quiz.</li>
         <li><a href="quiz.html">Self-assessment quiz</a>, ten questions to check what you learned here.</li>
         <li><a href="https://ksuweb.github.io/IT3203/">IT 3203 course website</a></li>
+      </ul>
+    </section>
+
+    <!-- Milestone 3: resources used to make this site responsive -->
+    <section>
+      <h2>Responsive &amp; Mobile Design Resources</h2>
+      <p>These course resources guided Milestone 3, where the site was redesigned to work on phones and tablets.</p>
+      <ul>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries">MDN: Using media queries</a>, the syntax behind this site&rsquo;s 600px and 1100px breakpoints.</li>
+        <li><a href="https://www.w3schools.com/css/css_rwd_intro.asp">W3Schools: Responsive Web Design</a>, short examples of the viewport tag, grids, images and media queries.</li>
+        <li><a href="https://web.dev/articles/responsive-web-design-basics">web.dev: Responsive web design basics</a>, including choosing breakpoints by content instead of by device.</li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images">MDN: Responsive images</a>, how <code>&lt;picture&gt;</code> and <code>srcset</code> work.</li>
+        <li><a href="https://www.freecodecamp.org/">freeCodeCamp</a>, whose Responsive Web Design course practices these skills.</li>
       </ul>
     </section>
 

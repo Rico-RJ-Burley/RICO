@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   about.html - About
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
   The header, main menu and footer are the same on every page.
 -->
 <html lang="en">
@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <!-- The one and only stylesheet for the whole site -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -29,6 +32,12 @@
       <!-- Shows the HTTP request a browser would send for this page -->
       <p class="request-line"><span class="method">GET</span> /about.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -52,7 +61,7 @@
     <!-- About me: photo on the left, text on the right (CSS grid .profile) -->
     <section class="profile">
       <!-- Placeholder image: replace images/profile.svg with your own photo if you like -->
-      <img src="images/profile.svg" alt="Profile placeholder with the initials RB" width="180" height="180">
+      <img src="images/profile.svg" alt="Profile placeholder with the initials RB" width="180" height="180" loading="lazy" decoding="async">
       <div>
         <h2>About Me</h2>
         <p>My name is Rico Burley and I am from Crawfordville, Georgia. I am an IT major with a concentration in Cyber Operations Security.</p>
@@ -89,6 +98,7 @@
       <h2>About This Project</h2>
       <p>This website is my research project for IT 3203 at Kennesaw State University. The topic is web servers: the computers and programs that deliver every website on the internet. I chose this topic because it connects my cybersecurity concentration to something I use every day, from loading a game&rsquo;s website to streaming online.</p>
       <p>The site is built with plain HTML and one CSS file, and it is hosted on GitHub Pages, which is itself a static web server. In Milestone 2 I added a <a href="quiz.html">self-assessment quiz</a> built with HTML form controls and JavaScript, three new key concepts, a look at real HTTP messages, a section on security headers and the OWASP Top 10, and ten more references.</p>
+      <p>In Milestone 3 I made the whole site responsive and mobile friendly. The stylesheet is now written mobile first: phones get a one-column layout, a collapsible menu button and large tap targets, and two breakpoints (600px for tablets, 1100px for laptops) add columns and the full menu as the screen gets wider. Wide tables turn into stacked cards on phones, the request diagram switches to a vertical version, and the quiz controls are sized for thumbs. I also finished the research with a <a href="security.html">section on serving mobile visitors</a> and a <a href="index.html">conclusion</a>.</p>
     </section>
   </main>
 

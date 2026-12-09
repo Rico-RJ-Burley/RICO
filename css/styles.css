@@ -13,8 +13,28 @@
    CSS Grid for the card layouts and two-column comparisons.
 
    Milestone 2 additions: shared helpers (section 7), form and quiz
-   controls (section 8), and quiz results (section 9). The small-screen
-   rules are kept together at the very end of the file.
+   controls (section 8), and quiz results (section 9).
+
+   Milestone 3: RESPONSIVE, MOBILE-FIRST DESIGN
+   ---------------------------------------------
+   This file is written "mobile first": every rule outside a media query
+   is the PHONE layout (one column, big tap targets, collapsed menu).
+   Wider screens then ADD layout with min-width media queries:
+
+     Base (no query)  0 - 599px     phones           one column, menu button
+     @media 600px+    600 - 1099px  tablets          two-column grids, side-by-side
+                                                     hero, menu button opens 3 columns
+     @media 1100px+   1100px and up laptops/desktops full horizontal menu
+
+   Other mobile best practices used (search for "M3" to find them):
+     - Fluid type with clamp() so headings scale smoothly between sizes
+     - Touch targets at least 44 x 44 px (Apple / WCAG 2.5.5 guideline)
+     - Form controls use 16px+ text so iPhones don't auto-zoom
+     - Wide tables turn into stacked "cards" on phones (data-label)
+     - Hover effects only on devices that can hover (hover: hover)
+     - Images never wider than their container; art-directed diagram
+       swaps to a vertical version on phones (<picture> in basics.html)
+   The breakpoint sections are at the end of the file (section 11).
    ========================================================================== */
 
 
@@ -36,6 +56,8 @@
   --warn-soft: #fdeee6;    /* light orange background for wrong answers */
   --code-bg: #e6ebf1;      /* background for code, table headers */
   --radius: 6px;           /* one corner radius for panels and controls */
+  --tap: 44px;             /* M3: minimum touch-target size for fingers */
+  --gutter: 1rem;          /* M3: page side padding; grows on wider screens */
 
   --font-body: "IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
   --font-code: "IBM Plex Mono", Consolas, "Courier New", monospace;
@@ -51,13 +73,20 @@
   box-sizing: border-box;
 }
 
+/* M3: stop phones from enlarging text on their own when rotated */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);   /* font settings requirement */
-  font-size: 1.05rem;
+  font-size: 1rem;                 /* M3: 16px on phones; 1.05rem from 600px up */
   line-height: 1.6;
+  overflow-wrap: break-word;       /* M3: long words/URLs wrap instead of causing sideways scroll */
 }
 
 h1,
@@ -67,14 +96,17 @@ h3 {
   margin: 1.6em 0 0.5em;
 }
 
+/* M3: fluid typography. clamp(smallest, preferred, largest):
+   the heading grows with the screen width (vw) but never goes
+   below the phone size or above the desktop size. */
 h1 {
-  font-size: 2.3rem;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.3rem);
   font-weight: 700;
   margin-top: 0.4em;
 }
 
 h2 {
-  font-size: 1.6rem;
+  font-size: clamp(1.3rem, 1.05rem + 1.1vw, 1.6rem);
   font-weight: 600;
   /* A thin rule under each section heading separates topics */
   padding-bottom: 0.3em;
@@ -96,9 +128,18 @@ li {
   margin-bottom: 0.35em;
 }
 
+/* M3: flexible images. max-width: 100% lets an image shrink to fit a
+   narrow screen but never stretch past its real size; height: auto keeps
+   its proportions. The width/height attributes in the HTML let the
+   browser reserve the space before the image loads (no layout jumping). */
 img {
-  max-width: 100%;   /* images shrink on small screens */
+  max-width: 100%;
   height: auto;
+}
+
+/* <picture> wraps the art-directed diagram; it should behave like an image */
+picture {
+  display: block;
 }
 
 code {
@@ -135,17 +176,26 @@ select:focus-visible,
 
 /* ---------- 3. ID selectors: header, menu, main, footer ---------- */
 
+/* Phone header (base): site title on the left, "Menu" button on the right.
+   flex-wrap lets the menu drop onto its own full-width row below them.
+   From 1100px up (section 11) the full menu is always shown. */
 #site-header {
   background-color: var(--ink);
   color: #ffffff;
-  padding: 1rem 1.5rem;
-  /* Flexbox puts the site title on the left and the menu on the right,
-     and wraps the menu under the title on narrow screens */
+  padding: 0.75rem var(--gutter);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
+  gap: 0.5rem 2rem;
+}
+
+/* M3: on phones the title block takes the leftover space and may shrink,
+   so a long page name (GET /references.html) wraps inside it instead of
+   pushing the Menu button onto its own row */
+#site-header .brand {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 #site-header .site-title {
@@ -174,19 +224,103 @@ select:focus-visible,
   margin-left: 0.5em;
 }
 
-/* Main menu: a list laid out in a row with flexbox */
+/* ---- M3: Mobile menu ("hamburger" button) ----
+   The button is in the HTML with the `hidden` attribute, so without
+   JavaScript it never shows and the full menu stays visible
+   (progressive enhancement). site.js removes `hidden` and adds the
+   class "js" to <html>, which turns on the collapsing menu below. */
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);          /* big enough for a thumb */
+  min-width: var(--tap);
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: transparent;
+  border: 1px solid #8fd3da;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.nav-toggle[hidden] {
+  display: none;
+}
+
+/* Three-line "hamburger" icon drawn with CSS: the span is the middle
+   line, ::before and ::after are the top and bottom lines */
+.nav-toggle-icon,
+.nav-toggle-icon::before,
+.nav-toggle-icon::after {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  background-color: currentColor;
+  border-radius: 1px;
+  transition: transform 0.2s ease;
+}
+
+.nav-toggle-icon {
+  position: relative;
+}
+
+.nav-toggle-icon::before,
+.nav-toggle-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-toggle-icon::before { top: -6px; }
+.nav-toggle-icon::after  { top: 6px; }
+
+/* When the menu is open the icon turns into an X */
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon {
+  background-color: transparent;
+}
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon::before {
+  transform: translateY(6px) rotate(45deg);
+}
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* Phone menu (base): full width, one link per row */
+#main-nav {
+  flex-basis: 100%;
+}
+
+/* With JavaScript on, the menu is hidden until the button opens it */
+.js #main-nav {
+  display: none;
+}
+
+.js #main-nav.is-open {
+  display: block;
+}
+
 #main-nav ul {
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  padding: 0.25rem 0 0.5rem;
+  max-width: none;
+  display: grid;
+  grid-template-columns: 1fr;      /* one column on phones */
   gap: 0.25rem;
 }
 
-/* Descendant selector: only links inside the main menu */
+#main-nav li {
+  margin: 0;
+}
+
+/* Descendant selector: only links inside the main menu.
+   M3: every link is at least 44px tall so it is easy to tap */
 #main-nav a {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
   padding: 0.4rem 0.75rem;
   color: #dfe7f1;
   text-decoration: none;
@@ -196,7 +330,7 @@ select:focus-visible,
 
 /* Menu hover effect: light border and background appear */
 #main-nav a:hover,
-#main-nav a:focus {
+#main-nav a:focus-visible {
   background-color: rgba(255, 255, 255, 0.1);
   border-color: #8fd3da;
   color: #ffffff;
@@ -208,17 +342,18 @@ select:focus-visible,
   color: #ffffff;
 }
 
+/* M3: content is fluid (fills the screen) up to 1100px, then centered */
 #content {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 3rem;
+  padding: 1rem var(--gutter) 3rem;
 }
 
 #site-footer {
   border-top: 4px solid var(--accent);
   background-color: var(--ink);
   color: #c9d3df;
-  padding: 1.5rem;
+  padding: 1.5rem var(--gutter);
   text-align: center;
   font-size: 0.95rem;
 }
@@ -244,12 +379,19 @@ select:focus-visible,
   color: var(--ink-soft);
 }
 
-/* Homepage hero: text on the left, illustration on the right (CSS Grid) */
+/* Homepage hero. Phone (base): one column, text first, then a smaller
+   centered illustration. From 600px up it becomes text-left /
+   picture-right (section 11). */
 .hero {
   display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 2rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   align-items: center;
+}
+
+.hero img {
+  justify-self: center;
+  width: min(220px, 70%);          /* M3: smaller picture on phones */
 }
 
 .byline {
@@ -257,10 +399,12 @@ select:focus-visible,
   margin-top: 0;
 }
 
-/* Card grid: as many columns as fit, each at least 240px wide */
+/* Card grid: as many columns as fit, each at least 240px wide.
+   M3: this is "intrinsic" responsive layout - no media query needed.
+   min(240px, 100%) stops a card from overflowing a very narrow phone. */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 1rem;
   margin: 1rem 0 1.5rem;
   padding: 0;
@@ -294,11 +438,17 @@ select:focus-visible,
   border-top: 4px solid var(--ok);
 }
 
-/* Two equal columns, used for "Hardware vs. Software" style comparisons */
+/* "Hardware vs. Software" style comparisons.
+   Phone (base): stacked; from 600px up: two equal columns. */
 .split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 1rem;
+  min-width: 0;
+}
+
+.split > * {
+  min-width: 0;   /* lets wide code/tables inside a column scroll instead of overflowing */
 }
 
 /* Key terms on the homepage shown as small tags in a wrapping row */
@@ -316,8 +466,10 @@ select:focus-visible,
 }
 
 .term-list a {
-  display: inline-block;
-  padding: 0.3rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);          /* M3: tag links are easy to tap */
+  padding: 0.3rem 0.85rem;
   border: 1px solid var(--accent);
   border-radius: 999px;
   text-decoration: none;
@@ -380,17 +532,22 @@ figcaption {
   margin-top: 0.4rem;
 }
 
-/* Profile photo placeholder / image on the About page */
+/* Profile image on the About page.
+   Phone (base): small centered photo above the text;
+   from 600px up: photo on the left, text on the right. */
 .profile {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   align-items: start;
 }
 
 .profile img {
   border: 3px solid var(--accent);
   border-radius: 50%;
+  width: 140px;
+  justify-self: center;
+  margin-top: 1rem;
 }
 
 
@@ -431,6 +588,84 @@ tbody tr:nth-child(even) {
   background-color: #f7f9fb;
 }
 
+/* ---- M3: responsive tables ----
+   Two techniques are used:
+   1. Every table sits in .table-wrap (above), so a table that is still
+      too wide can be swiped sideways instead of breaking the page.
+   2. Tables with three or more columns get class="stack". On phones
+      (base styles here) each row becomes a small card and each cell
+      shows its column name from the data-label attribute, e.g.
+          Server:  Nginx
+          Share:   34%
+      From 600px up (section 11) they go back to a normal table. */
+.stack thead {
+  /* hide the header row visually but keep it for screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.stack,
+.stack tbody,
+.stack tr,
+.stack th,
+.stack td {
+  display: block;
+  width: 100%;
+}
+
+.stack tr {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+  background-color: var(--panel);
+  overflow: hidden;
+}
+
+.stack tbody tr:nth-child(even) {
+  background-color: var(--panel);
+}
+
+.stack th,
+.stack td {
+  border: 0;
+  border-bottom: 1px solid #e4e9f0;
+  padding: 0.5rem 0.8rem;
+}
+
+.stack tr > :last-child {
+  border-bottom: 0;
+}
+
+/* The first cell of each row (row header or name) is the card's title */
+.stack tbody tr > :first-child {
+  background-color: var(--code-bg);
+  font-weight: 600;
+}
+
+/* The title cell doesn't need its column name in front of it... */
+.stack tbody tr > td:first-child::before {
+  content: none;
+}
+
+/* ...except in the quiz results, where "1" alone would be unclear */
+.results-table.stack tbody tr > td:first-child::before {
+  content: "Question ";
+}
+
+/* Column name printed in front of each value */
+.stack td[data-label]::before {
+  content: attr(data-label) ": ";
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.stack caption {
+  display: block;
+}
+
 /* Status code colors */
 .code-ok {
   color: var(--ok);
@@ -449,7 +684,7 @@ pre {
   background-color: var(--ink);
   color: #dfe7f1;
   font-family: var(--font-code);
-  font-size: 0.9rem;
+  font-size: 0.82rem;        /* M3: slightly smaller on phones; 0.9rem from 600px up */
   line-height: 1.5;
   padding: 1rem 1.25rem;
   border-radius: var(--radius);
@@ -504,6 +739,7 @@ pre code {
 .btn {
   font: inherit;
   font-weight: 600;
+  min-height: var(--tap);          /* M3: thumb-sized buttons */
   padding: 0.6rem 1.2rem;
   border-radius: var(--radius);
   border: 2px solid var(--accent);
@@ -593,6 +829,7 @@ pre code {
   padding: 1rem 1.25rem 0.5rem;
   margin: 0 0 1rem;
   min-width: 0;
+  scroll-margin-top: 6rem;   /* M3: a question scrolled into view isn't hidden under the sticky timer bar */
 }
 
 .question legend {
@@ -634,7 +871,9 @@ pre code {
 .blank {
   font: inherit;
   font-family: var(--font-code);
+  font-size: max(16px, 1em);       /* M3: 16px or more, so iOS Safari doesn't zoom in on tap */
   width: auto;
+  min-height: 2.25rem;             /* M3: taller box is easier to tap */
   padding: 0.1rem 0.4rem;
   margin: 0 0.2rem;
   border: 0;
@@ -649,14 +888,17 @@ pre code {
 }
 
 /* Drop-down list */
+/* Phone (base): full width and 44px tall; from 600px up it shrinks to fit */
 .select {
   font: inherit;
+  font-size: max(16px, 1em);       /* M3: no iOS zoom */
+  min-height: var(--tap);
   padding: 0.45rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: var(--panel);
   color: var(--ink);
-  min-width: 14rem;
+  width: 100%;
 }
 
 /* Radio and checkbox options: the whole row is clickable */
@@ -666,19 +908,26 @@ pre code {
   max-width: 60ch;
 }
 
+/* M3: each option is a full-width row at least 44px tall, so the
+   whole row (not just the tiny circle) is the touch target */
 .choice {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  min-height: var(--tap);
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
 }
 
-.choice:hover {
-  border-color: var(--accent);
-  background-color: #f2f8f9;
+/* M3: hover highlight only on devices with a mouse. On touch screens a
+   "hover" sticks after a tap and looks like the option is selected. */
+@media (hover: hover) {
+  .choice:hover {
+    border-color: var(--accent);
+    background-color: #f2f8f9;
+  }
 }
 
 /* :has() highlights the option the user picked (supported in all current browsers) */
@@ -690,9 +939,10 @@ pre code {
 /* Tints radios and checkboxes with the site's teal */
 .choice input {
   accent-color: var(--accent);
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.25rem;
+  height: 1.25rem;
   margin: 0;
+  flex-shrink: 0;                  /* keeps the circle round when the text wraps */
 }
 
 /* Feedback line under each question, filled in after grading */
@@ -742,9 +992,11 @@ pre code {
   opacity: 1;
 }
 
+/* Phone (base): Submit and Reset are stacked full-width buttons that are
+   easy to hit with a thumb; from 600px up they sit side by side */
 .quiz-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 0.75rem;
   margin-top: 1.5rem;
 }
@@ -852,36 +1104,181 @@ pre code {
 }
 
 
-/* ---------- 10. Small screens ----------
-   Under 700px wide, two-column layouts become one column. */
-@media (max-width: 700px) {
-  h1 {
-    font-size: 1.8rem;
+/* ---------- 10. Phone-only adjustments (base layout extras) ----------
+   These are still part of the mobile-first base: they apply on phones
+   and are undone for wider screens in section 11. */
+
+/* Timer bar runs edge to edge on phones so it is easy to see */
+.quiz-bar {
+  border-radius: 0;
+  margin-left: calc(var(--gutter) * -1);
+  margin-right: calc(var(--gutter) * -1);
+}
+
+/* Full-width Start button under the timer */
+.quiz-bar .btn {
+  width: 100%;
+}
+
+.question {
+  padding: 0.9rem 1rem 0.4rem;
+}
+
+.results {
+  padding: 1rem 1rem 0.5rem;
+}
+
+.results-verdict {
+  font-size: 1.6rem;
+}
+
+
+/* ---------- 11. Responsive breakpoints (Milestone 3) ----------
+   min-width queries ADD layout as the screen gets wider.
+   Breakpoints are chosen where the content needs them (where lines get
+   too long or columns get too narrow), not for specific devices. */
+
+/* ===== Breakpoint 1: TABLETS and larger (600px and up) ===== */
+@media (min-width: 600px) {
+  :root {
+    --gutter: 1.5rem;              /* more breathing room at the sides */
   }
 
-  .hero,
-  .split,
+  body {
+    font-size: 1.05rem;
+  }
+
+  pre {
+    font-size: 0.9rem;
+  }
+
+  /* Hero: text on the left, picture on the right */
+  .hero {
+    grid-template-columns: 3fr 2fr;
+    gap: 2rem;
+  }
+
+  .hero img {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  /* Comparisons: two columns side by side */
+  .split {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* About page: photo left, text right */
   .profile {
-    grid-template-columns: 1fr;
+    grid-template-columns: 180px 1fr;
+    gap: 1.5rem;
   }
 
   .profile img {
-    width: 140px;
+    width: 180px;
+    margin-top: 2rem;
+  }
+
+  /* Menu (still behind the button on tablets) opens as 3 columns,
+     so the 9 links take 3 rows instead of 9 */
+  #main-nav ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Stacked tables go back to normal rows and columns */
+  .stack {
+    display: table;
+  }
+  .stack thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    display: table-header-group;
+  }
+  .stack tbody { display: table-row-group; }
+  .stack tr    { display: table-row; border: 0; margin: 0; }
+  .stack th,
+  .stack td    { display: table-cell; width: auto; border: 1px solid var(--line); padding: 0.55rem 0.8rem; }
+  .stack caption { display: table-caption; }
+  .stack tbody tr > :first-child { background-color: transparent; font-weight: inherit; }
+  .stack tbody th[scope="row"] { background-color: var(--code-bg); font-weight: 600; }
+  .stack tbody tr:nth-child(even) { background-color: #f7f9fb; }
+  .stack td[data-label]::before,
+  .results-table.stack tbody tr > td:first-child::before { content: none; }
+
+  /* Quiz: drop-down shrinks to fit, buttons sit side by side */
+  .select {
+    width: auto;
+    min-width: 14rem;
+  }
+
+  .quiz-actions {
+    display: flex;
+    flex-wrap: wrap;
   }
 
   .quiz-bar {
-    border-radius: 0;
-    margin-left: -1.5rem;     /* bar runs edge to edge on phones */
-    margin-right: -1.5rem;
+    border-radius: var(--radius);
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .quiz-bar .btn {
+    width: auto;
   }
 
   .question {
-    padding: 0.9rem 1rem 0.4rem;
+    padding: 1rem 1.25rem 0.5rem;
   }
 
-  .select {
-    min-width: 0;
-    width: 100%;
+  .results {
+    padding: 1.25rem 1.5rem 0.5rem;
+  }
+
+  .results-verdict {
+    font-size: 2rem;
+  }
+}
+
+/* ===== Breakpoint 2: LAPTOPS AND DESKTOPS (1100px and up) =====
+   Chosen by content, not device: the nine menu links need about 1000px
+   in one row, so below 1100px they stay behind the Menu button. */
+@media (min-width: 1100px) {
+  /* There is room for the whole menu, so the button goes away and the
+     menu sits in one row next to the site title */
+  .nav-toggle {
+    display: none;
+  }
+
+  .js #main-nav,
+  #main-nav {
+    display: block;
+    flex-basis: auto;
+  }
+
+  #main-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  #main-nav a {
+    min-height: 0;                 /* mouse users don't need 44px rows */
+    padding: 0.4rem 0.75rem;
+  }
+
+  #site-header {
+    padding: 1rem var(--gutter);
+  }
+
+  #site-header .brand {
+    flex: 0 0 auto;                /* title keeps its natural width next to the menu */
+  }
+
+  #content {
+    padding-top: 1.5rem;
   }
 }
 
@@ -889,5 +1286,10 @@ pre code {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .nav-toggle-icon,
+  .nav-toggle-icon::before,
+  .nav-toggle-icon::after {
+    transition: none;
   }
 }

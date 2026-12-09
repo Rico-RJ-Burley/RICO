@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   concepts.html - Key Concepts
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
   The header, main menu and footer are the same on every page.
 -->
 <html lang="en">
@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <!-- The one and only stylesheet for the whole site -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -29,6 +32,12 @@
       <!-- Shows the HTTP request a browser would send for this page -->
       <p class="request-line"><span class="method">GET</span> /concepts.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html">Home</a></li>

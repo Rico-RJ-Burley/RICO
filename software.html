@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   software.html - Web Server Software
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
   The header, main menu and footer are the same on every page.
 -->
 <html lang="en">
@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <!-- The one and only stylesheet for the whole site -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -29,6 +32,12 @@
       <!-- Shows the HTTP request a browser would send for this page -->
       <p class="request-line"><span class="method">GET</span> /software.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -53,23 +62,23 @@
     <section>
       <h2>Who Uses What Today (2025)</h2>
       <figure>
-        <img src="images/market-share.svg" alt="Bar chart of web server market share: Nginx 34%, Apache 24%, Cloudflare 21%, IIS 6%, LiteSpeed 5%, Node.js 3%, others 7%" width="620" height="290">
+        <img src="images/market-share.svg" alt="Bar chart of web server market share: Nginx 34%, Apache 24%, Cloudflare 21%, IIS 6%, LiteSpeed 5%, Node.js 3%, others 7%" width="620" height="290" loading="lazy" decoding="async">
         <figcaption>Figure 2. Share of websites by web server, based on W3Techs (2025).</figcaption>
       </figure>
       <div class="table-wrap">
-        <table>
+        <table class="stack">
           <caption>Web server market share, 2025 (W3Techs)</caption>
           <thead>
             <tr><th scope="col">Server</th><th scope="col">Share</th><th scope="col">Known for</th></tr>
           </thead>
           <tbody>
-            <tr><td>Nginx</td><td>34%</td><td>Speed under heavy traffic; used by Netflix and Airbnb</td></tr>
-            <tr><td>Apache</td><td>24%</td><td>Flexibility and add-on modules; around since 1995</td></tr>
-            <tr><td>Cloudflare</td><td>21%</td><td>Cloud network that protects and speeds up sites</td></tr>
-            <tr><td>Microsoft IIS</td><td>6%</td><td>Built into Windows Server</td></tr>
-            <tr><td>LiteSpeed</td><td>5%</td><td>Fast WordPress hosting</td></tr>
-            <tr><td>Node.js</td><td>3%</td><td>JavaScript servers and real-time apps like chat</td></tr>
-            <tr><td>Others</td><td>7%</td><td>Specialized servers such as Caddy and Tomcat</td></tr>
+            <tr><td data-label="Server">Nginx</td><td data-label="Share">34%</td><td data-label="Known for">Speed under heavy traffic; used by Netflix and Airbnb</td></tr>
+            <tr><td data-label="Server">Apache</td><td data-label="Share">24%</td><td data-label="Known for">Flexibility and add-on modules; around since 1995</td></tr>
+            <tr><td data-label="Server">Cloudflare</td><td data-label="Share">21%</td><td data-label="Known for">Cloud network that protects and speeds up sites</td></tr>
+            <tr><td data-label="Server">Microsoft IIS</td><td data-label="Share">6%</td><td data-label="Known for">Built into Windows Server</td></tr>
+            <tr><td data-label="Server">LiteSpeed</td><td data-label="Share">5%</td><td data-label="Known for">Fast WordPress hosting</td></tr>
+            <tr><td data-label="Server">Node.js</td><td data-label="Share">3%</td><td data-label="Known for">JavaScript servers and real-time apps like chat</td></tr>
+            <tr><td data-label="Server">Others</td><td data-label="Share">7%</td><td data-label="Known for">Specialized servers such as Caddy and Tomcat</td></tr>
           </tbody>
         </table>
       </div>
@@ -101,17 +110,17 @@
     <section>
       <h2>Apache vs. Nginx</h2>
       <div class="table-wrap">
-        <table>
+        <table class="stack">
           <caption>Side-by-side comparison</caption>
           <thead>
             <tr><th scope="col"></th><th scope="col">Apache</th><th scope="col">Nginx</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Released</th><td>1995</td><td>2004</td></tr>
-            <tr><th scope="row">Handles visitors by</th><td>A process or thread per connection</td><td>A few event-driven workers</td></tr>
-            <tr><th scope="row">Main strength</th><td>Flexible, huge module library</td><td>Fast, low memory use</td></tr>
-            <tr><th scope="row">Main weakness</th><td>Slows down under extreme traffic</td><td>Less per-folder customization</td></tr>
-            <tr><th scope="row">Config file</th><td><code>httpd.conf</code>, <code>.htaccess</code></td><td><code>nginx.conf</code></td></tr>
+            <tr><th scope="row">Released</th><td data-label="Apache">1995</td><td data-label="Nginx">2004</td></tr>
+            <tr><th scope="row">Handles visitors by</th><td data-label="Apache">A process or thread per connection</td><td data-label="Nginx">A few event-driven workers</td></tr>
+            <tr><th scope="row">Main strength</th><td data-label="Apache">Flexible, huge module library</td><td data-label="Nginx">Fast, low memory use</td></tr>
+            <tr><th scope="row">Main weakness</th><td data-label="Apache">Slows down under extreme traffic</td><td data-label="Nginx">Less per-folder customization</td></tr>
+            <tr><th scope="row">Config file</th><td data-label="Apache"><code>httpd.conf</code>, <code>.htaccess</code></td><td data-label="Nginx"><code>nginx.conf</code></td></tr>
           </tbody>
         </table>
       </div>

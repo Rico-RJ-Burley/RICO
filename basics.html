@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   basics.html - Web Server Basics
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
   The header, main menu and footer are the same on every page.
 -->
 <html lang="en">
@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <!-- The one and only stylesheet for the whole site -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -29,6 +32,12 @@
       <!-- Shows the HTTP request a browser would send for this page -->
       <p class="request-line"><span class="method">GET</span> /basics.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -89,17 +98,17 @@
     <section>
       <h2>Static vs. Dynamic Web Servers</h2>
       <div class="table-wrap">
-        <table>
+        <table class="stack">
           <caption>Comparing the two ways to serve a page</caption>
           <thead>
             <tr><th scope="col">Feature</th><th scope="col">Static</th><th scope="col">Dynamic</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Content</th><td>Same pre-built files for every visitor</td><td>Pages built for each visitor from a database</td></tr>
-            <tr><th scope="row">Setup</th><td>Fast and simple, no database needed</td><td>Needs application code and a database</td></tr>
-            <tr><th scope="row">Can do</th><td>Show information</td><td>Logins, shopping carts, personalization</td></tr>
-            <tr><th scope="row">Good for</th><td>Portfolios, personal and small business sites</td><td>YouTube, Instagram, Amazon</td></tr>
-            <tr><th scope="row">Analogy</th><td>A printed flyer</td><td>A chef cooking a custom meal</td></tr>
+            <tr><th scope="row">Content</th><td data-label="Static">Same pre-built files for every visitor</td><td data-label="Dynamic">Pages built for each visitor from a database</td></tr>
+            <tr><th scope="row">Setup</th><td data-label="Static">Fast and simple, no database needed</td><td data-label="Dynamic">Needs application code and a database</td></tr>
+            <tr><th scope="row">Can do</th><td data-label="Static">Show information</td><td data-label="Dynamic">Logins, shopping carts, personalization</td></tr>
+            <tr><th scope="row">Good for</th><td data-label="Static">Portfolios, personal and small business sites</td><td data-label="Dynamic">YouTube, Instagram, Amazon</td></tr>
+            <tr><th scope="row">Analogy</th><td data-label="Static">A printed flyer</td><td data-label="Dynamic">A chef cooking a custom meal</td></tr>
           </tbody>
         </table>
       </div>
@@ -110,7 +119,13 @@
       <h2>How a Web Server Works, Step by Step</h2>
       <p>All of this happens automatically, usually in less than a second.</p>
       <figure>
-        <img src="images/request-flow.svg" alt="Diagram: the browser asks DNS where the site is, sends GET /index.html to the web server, and receives 200 OK with the page files" width="760" height="240">
+        <!-- M3: art direction with <picture>. Phones (under 600px) get a tall,
+             vertical diagram with readable text; wider screens get the wide one.
+             The <img> is the fallback for browsers that don't know <picture>. -->
+        <picture>
+          <source media="(max-width: 599px)" srcset="images/request-flow-mobile.svg" width="340" height="560">
+          <img src="images/request-flow.svg" alt="Diagram: the browser asks DNS where the site is, sends GET /index.html to the web server, and receives 200 OK with the page files" width="760" height="240" loading="lazy" decoding="async">
+        </picture>
         <figcaption>Figure 1. The path of a single page request.</figcaption>
       </figure>
       <ol>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   index.html - Home
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
   The header, main menu and footer are the same on every page.
 -->
 <html lang="en">
@@ -16,6 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <!-- The one and only stylesheet for the whole site -->
   <link rel="stylesheet" href="css/styles.css">
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -29,6 +32,12 @@
       <!-- Shows the HTTP request a browser would send for this page -->
       <p class="request-line"><span class="method">GET</span> /index.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html" class="current" aria-current="page">Home</a></li>
@@ -118,6 +127,12 @@
           <p>About me and about this project.</p>
         </li>
       </ol>
+    </section>
+    <!-- Milestone 3: conclusion that ties the research pages together -->
+    <section>
+      <h2>Conclusion</h2>
+      <p>Researching web servers showed me that a simple job, answering requests with files, sits underneath everything else on the internet. The <a href="basics.html">basics</a> are the same today as at CERN in 1990: a client asks with HTTP and a server answers with a status code and some content. What changed is scale. The <a href="history.html">history</a> moves from one machine with a &ldquo;do not power down&rdquo; note to cloud and edge networks, and the <a href="software.html">software</a> moved with it, from Apache&rsquo;s process-per-visitor design to Nginx&rsquo;s event-driven workers, which now run more sites than any other server.</p>
+      <p>Scale is also why <a href="security.html">security and speed</a> can&rsquo;t be an afterthought. A server that is always online is always reachable by attackers, so hardening, patching, HTTPS and security headers are part of the job, not extras. And with most visitors on phones, a well-run server also has to be a fast one: compressing, caching and serving from nearby. For someone studying cyber operations security, the web server is where networking, software and security all meet.</p>
     </section>
   </main>
 

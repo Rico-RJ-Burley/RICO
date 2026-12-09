@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   quiz.html - Self-Assessment Quiz (Milestone 2)
-  Web Servers class project (IT 3203, Milestones 1&ndash;2) by Rico Burley.
+  Web Servers class project (IT 3203, Milestones 1&ndash;3) by Rico Burley.
 
   The questions are written in HTML so the page still makes sense on its own.
   All behavior (timer, grading, results, reset) lives in js/quiz.js,
@@ -23,8 +23,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <!-- defer: the script runs after the page HTML has loaded -->
-  <script src="js/quiz.js" defer></script>
+  <!-- The one and only JavaScript file (mobile menu + quiz). Loaded in the head
+       so it can mark the page as "js" before it is drawn; the rest runs on DOMContentLoaded. -->
+  <script src="js/site.js"></script>
 </head>
 <body>
 
@@ -38,6 +39,12 @@
       <!-- quiz.js changes GET to POST when the quiz is submitted, like a real form -->
       <p class="request-line"><span class="method" id="request-method">GET</span> /quiz.html <span class="status">200 OK</span></p>
     </div>
+    <!-- M3: menu button for phones and tablets. It starts hidden; site.js shows it,
+         so visitors without JavaScript still see the full menu. -->
+    <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" hidden>
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Menu</span>
+    </button>
     <nav id="main-nav" aria-label="Main menu">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -72,7 +79,7 @@
         <p class="results-note" id="result-note"></p>
       </div>
       <div class="table-wrap">
-        <table class="results-table">
+        <table class="results-table stack">
           <caption>Question by question</caption>
           <thead>
             <tr><th scope="col">#</th><th scope="col">Result</th><th scope="col">Your answer</th><th scope="col">Correct answer</th><th scope="col">Points</th></tr>
